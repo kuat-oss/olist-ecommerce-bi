@@ -6,6 +6,7 @@ build:
 exports:
 	python scripts/export_powerbi.py
 	python scripts/build_dashboard_data.py
+	python scripts/build_pbip.py
 
 serve:
 	python -m http.server 8000
