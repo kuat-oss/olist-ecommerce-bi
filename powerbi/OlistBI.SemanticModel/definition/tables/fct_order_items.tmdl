@@ -117,7 +117,8 @@ table fct_order_items
 		mode: import
 		source =
 				let
-				    Source = Parquet.Document(File.Contents(DataFolder & "fct_order_items.parquet")),
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Parquet.Document(File.Contents(Folder & "fct_order_items.parquet")),
 				    Typed = Table.TransformColumnTypes(Source, {{"order_id", type text}, {"order_item_id", Int64.Type}, {"date_key", Int64.Type}, {"customer_key", type text}, {"product_key", type text}, {"seller_key", type text}, {"price", type number}, {"freight_value", type number}, {"is_valid_order", type logical}, {"is_delivered", type logical}, {"is_late", type logical}, {"review_score", Int64.Type}})
 				in
 				    Typed

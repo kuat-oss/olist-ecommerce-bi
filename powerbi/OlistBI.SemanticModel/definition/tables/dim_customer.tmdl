@@ -73,7 +73,8 @@ table dim_customer
 		mode: import
 		source =
 				let
-				    Source = Parquet.Document(File.Contents(DataFolder & "dim_customer.parquet")),
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Parquet.Document(File.Contents(Folder & "dim_customer.parquet")),
 				    Typed = Table.TransformColumnTypes(Source, {{"customer_key", type text}, {"state_code", type text}, {"state_name", type text}, {"region", type text}, {"first_order_date", type date}, {"cohort_month", type date}, {"last_order_date", type date}, {"orders", Int64.Type}, {"lifetime_item_value", type number}, {"customer_type", type text}})
 				in
 				    Typed

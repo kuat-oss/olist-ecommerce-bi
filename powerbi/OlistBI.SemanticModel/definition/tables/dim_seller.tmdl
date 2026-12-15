@@ -35,7 +35,8 @@ table dim_seller
 		mode: import
 		source =
 				let
-				    Source = Parquet.Document(File.Contents(DataFolder & "dim_seller.parquet")),
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Parquet.Document(File.Contents(Folder & "dim_seller.parquet")),
 				    Typed = Table.TransformColumnTypes(Source, {{"seller_key", type text}, {"state_code", type text}, {"state_name", type text}, {"region", type text}, {"city", type text}})
 				in
 				    Typed

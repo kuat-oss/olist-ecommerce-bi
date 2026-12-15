@@ -47,7 +47,8 @@ table dim_product
 		mode: import
 		source =
 				let
-				    Source = Parquet.Document(File.Contents(DataFolder & "dim_product.parquet")),
+				    Folder = if Text.EndsWith(DataFolder, "\") then DataFolder else DataFolder & "\",
+				    Source = Parquet.Document(File.Contents(Folder & "dim_product.parquet")),
 				    Typed = Table.TransformColumnTypes(Source, {{"product_key", type text}, {"category", type text}, {"is_category_missing", type logical}, {"photos_qty", Int64.Type}, {"weight_g", Int64.Type}, {"volume_cm3", Int64.Type}, {"weight_band", type text}})
 				in
 				    Typed

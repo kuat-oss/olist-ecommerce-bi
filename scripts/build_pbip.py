@@ -151,7 +151,8 @@ def table_tmdl(table: str, columns, measures) -> str:
         f"{T}{T}mode: import",
         f"{T}{T}source =",
         f"{T * 4}let",
-        f'{T * 4}    Source = Parquet.Document(File.Contents(DataFolder & "{table}.parquet")),',
+        f'{T * 4}    Folder = if Text.EndsWith(DataFolder, "\\") then DataFolder else DataFolder & "\\",',
+        f'{T * 4}    Source = Parquet.Document(File.Contents(Folder & "{table}.parquet")),',
         f"{T * 4}    Typed = Table.TransformColumnTypes(Source, {{{types}}})",
         f"{T * 4}in",
         f"{T * 4}    Typed",
@@ -239,7 +240,9 @@ def cards(prefix, items, y=60):
 
 
 def region_slicer(prefix):
-    return visual(f"{prefix}slicer", "slicer", 20, 4, 600, 50, {"Values": [column("dim_customer", "region")]})
+    v = visual(f"{prefix}slicer", "slicer", 1040, 4, 220, 50, {"Values": [column("dim_customer", "region")]})
+    v["visual"]["objects"] = {"data": [{"properties": {"mode": lit("'Dropdown'")}}]}
+    return v
 
 
 O, I, C = "fct_orders", "fct_order_items", "dim_customer"
