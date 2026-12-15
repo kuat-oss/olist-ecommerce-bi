@@ -1,0 +1,4 @@
+expression DataFolder = "C:\olist-ecommerce-bi\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: fbc3ce38-30ee-5463-8684-b22874e46756
+
+	annotation PBI_ResultType = Text

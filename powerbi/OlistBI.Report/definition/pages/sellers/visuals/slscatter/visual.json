@@ -1,0 +1,113 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "slscatter",
+  "position": {
+    "x": 20,
+    "y": 146,
+    "z": 0,
+    "width": 560,
+    "height": 560
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_seller"
+                    }
+                  },
+                  "Property": "seller_key"
+                }
+              },
+              "queryRef": "dim_seller.seller_key",
+              "nativeQueryRef": "seller_key"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_order_items"
+                    }
+                  },
+                  "Property": "Item Late %"
+                }
+              },
+              "queryRef": "fct_order_items.Item Late %",
+              "nativeQueryRef": "Item Late %"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_order_items"
+                    }
+                  },
+                  "Property": "Item Avg Review"
+                }
+              },
+              "queryRef": "fct_order_items.Item Avg Review",
+              "nativeQueryRef": "Item Avg Review"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_order_items"
+                    }
+                  },
+                  "Property": "Item GMV"
+                }
+              },
+              "queryRef": "fct_order_items.Item GMV",
+              "nativeQueryRef": "Item GMV"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Seller late rate vs review score'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,277 @@
+table fct_orders
+	lineageTag: 304e1c76-8805-565b-bb65-ad6231f41264
+
+	measure Orders = CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[is_valid_order] = TRUE () )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 1cbbcb2c-f758-5a3d-be70-cc82ac33bfa0
+
+	measure GMV = CALCULATE ( SUM ( fct_orders[item_value] ), fct_orders[is_valid_order] = TRUE () )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 2f4398d6-9fa0-5b03-883b-eb00edd581f9
+
+	measure 'Avg Order Value' = DIVIDE ( [GMV], [Orders] )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 53347210-ccf8-5e21-9d64-64dda40355dd
+
+	measure Freight = CALCULATE ( SUM ( fct_orders[freight_value] ), fct_orders[is_valid_order] = TRUE () )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: b4a0c061-49e9-5aa9-97a2-96ee8734a84f
+
+	measure 'Freight % of GMV' = DIVIDE ( [Freight], [GMV] )
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: f85f8696-c65b-565f-a585-83e123472bf4
+
+	measure 'Cancel Rate' = DIVIDE ( CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[order_status] = "canceled" ), COUNTROWS ( fct_orders ) )
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: 08735353-079e-52c4-a502-7934a0ce0017
+
+	measure 'GMV PM' = CALCULATE ( [GMV], DATEADD ( dim_date[date], -1, MONTH ) )
+		formatString: #,0
+		displayFolder: Time intelligence
+		lineageTag: 0319b30e-84f4-5d09-a912-28dab84a525d
+
+	measure 'GMV MoM %' = DIVIDE ( [GMV] - [GMV PM], [GMV PM] )
+		formatString: 0.0%
+		displayFolder: Time intelligence
+		lineageTag: a83dc884-8d22-55d7-968f-dcbec83507e2
+
+	measure 'GMV PY' = CALCULATE ( [GMV], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: Time intelligence
+		lineageTag: dec6e3e8-dfc0-596c-b535-a3fdf6578991
+
+	measure 'GMV YoY %' = DIVIDE ( [GMV] - [GMV PY], [GMV PY] )
+		formatString: 0.0%
+		displayFolder: Time intelligence
+		lineageTag: 960ec4e8-81ba-550e-b8a8-9832628cb28e
+
+	measure 'GMV YTD' = TOTALYTD ( [GMV], dim_date[date] )
+		formatString: #,0
+		displayFolder: Time intelligence
+		lineageTag: 69be0153-f7b9-568b-b114-a809a78747fe
+
+	measure 'Active Customers' = CALCULATE ( DISTINCTCOUNT ( fct_orders[customer_key] ), fct_orders[is_valid_order] = TRUE () )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 3aa4769b-709d-5d45-9bb3-6beb6af150c0
+
+	measure 'New Customers' = CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[is_valid_order] = TRUE (), fct_orders[is_first_order] = TRUE () )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 9d1b3984-a355-5564-9b28-076f75ce1e4d
+
+	measure 'Repeat Order %' = DIVIDE ( [Orders] - [New Customers], [Orders] )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: 7cd48f64-ebf6-50e5-90f2-7c17745662a8
+
+	measure 'Delivered Orders' = CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[is_delivered] = TRUE () )
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 6a693fc1-0817-5fb9-b955-4e1cb70042bb
+
+	measure 'Late Orders' = CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[is_late] = TRUE (), fct_orders[is_delivered] = TRUE () )
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 0dfb05a5-ef9c-5ff4-875e-9756ec195d9e
+
+	measure 'Late Delivery %' = DIVIDE ( [Late Orders], [Delivered Orders] )
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 3b5ec7c6-9092-5cce-a4fb-5dc25a45fae6
+
+	measure 'Avg Delivery Days' = CALCULATE ( AVERAGE ( fct_orders[delivery_days] ), fct_orders[is_delivered] = TRUE () )
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: 3252aac6-ab92-582c-8482-0cf8f59eb887
+
+	measure 'Avg Promised Days' = CALCULATE ( AVERAGE ( fct_orders[promised_days] ), fct_orders[is_delivered] = TRUE () )
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: 4d2ed038-ea9d-5d5d-8210-41d604c3882b
+
+	measure 'Late Delivery Target' = 0.08
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 77f0b650-e4f8-53ec-b5cb-114320a3cfa4
+
+	measure 'Late Delivery Status' = IF ( [Late Delivery %] > [Late Delivery Target], "Above target", "On target" )
+		displayFolder: Delivery
+		lineageTag: 82d50075-e441-585e-bc37-e1909fa83734
+
+	measure 'Reviewed Orders' = CALCULATE ( COUNTROWS ( fct_orders ), NOT ISBLANK ( fct_orders[review_score] ) )
+		formatString: #,0
+		displayFolder: Reviews
+		lineageTag: 7f601776-d78d-5fbe-9250-d469e0c347f0
+
+	measure 'Avg Review' = AVERAGE ( fct_orders[review_score] )
+		formatString: 0.00
+		displayFolder: Reviews
+		lineageTag: 5d8f0e0f-709f-540a-b5eb-5bd0d1be00f2
+
+	measure 'Bad Review %' = DIVIDE ( CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[review_score] <= 2 ), [Reviewed Orders] )
+		formatString: 0.0%
+		displayFolder: Reviews
+		lineageTag: 7e918782-68e6-56b7-af80-8b8d64f54383
+
+	measure 'Bad Reviews From Late Orders %' = DIVIDE ( CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[review_score] <= 2, fct_orders[is_late] = TRUE () ), CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[review_score] <= 2, fct_orders[is_delivered] = TRUE () ) )
+		formatString: 0.0%
+		displayFolder: Reviews
+		lineageTag: f994838a-c407-54d2-9cbd-bee5a37a181d
+
+	column 'Months Since First' = DATEDIFF ( RELATED ( dim_customer[cohort_month] ), RELATED ( dim_date[date] ), MONTH )
+		dataType: int64
+		formatString: 0
+		lineageTag: 51aa0b65-30b2-57e1-a7de-3e66141d178f
+		summarizeBy: none
+
+	column order_id
+		dataType: string
+		lineageTag: 472bc2dc-131d-56dc-b853-4fb492e921d7
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: e2aa0cb3-c6fc-5007-8c9d-466c182bcf12
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: 1607c2a2-d412-561c-b5a7-99bf09675feb
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column customer_state
+		dataType: string
+		lineageTag: 8ffd9845-936a-516f-be87-cb5dce396211
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column order_status
+		dataType: string
+		lineageTag: e663d887-ac00-528a-bd8e-e82069c20416
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column is_valid_order
+		dataType: boolean
+		lineageTag: c48bc4dd-8ad2-538e-b30e-c7f61bc8591c
+		summarizeBy: none
+		sourceColumn: is_valid_order
+
+	column is_delivered
+		dataType: boolean
+		lineageTag: 3a166387-95cc-59c2-8f08-88ac0babb16a
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+	column is_first_order
+		dataType: boolean
+		lineageTag: 1f78860f-a6e8-5011-8028-fe67e6f1a4d1
+		summarizeBy: none
+		sourceColumn: is_first_order
+
+	column items
+		dataType: int64
+		lineageTag: a138ed38-1470-52ea-9f89-8f51c4a02f8d
+		summarizeBy: sum
+		sourceColumn: items
+
+	column sellers
+		dataType: int64
+		lineageTag: 5e4b92c1-25ce-5c41-8b12-6caa5944cd83
+		summarizeBy: sum
+		sourceColumn: sellers
+
+	column item_value
+		dataType: double
+		lineageTag: 7e2fbad7-f825-5c14-9d5b-55b19a47814e
+		summarizeBy: sum
+		sourceColumn: item_value
+
+	column freight_value
+		dataType: double
+		lineageTag: 1ffe7535-ece1-5062-a1ab-8b3b58ae546c
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+	column order_value
+		dataType: double
+		lineageTag: 32ddfed2-105f-5756-a10d-8a467b44b8ec
+		summarizeBy: sum
+		sourceColumn: order_value
+
+	column payment_value
+		dataType: double
+		lineageTag: b6247c2c-64b0-55bd-9107-38ce61fd1959
+		summarizeBy: sum
+		sourceColumn: payment_value
+
+	column main_payment_type
+		dataType: string
+		lineageTag: cfc2f5ad-16d0-5cdb-9aca-9517c99b19b6
+		summarizeBy: none
+		sourceColumn: main_payment_type
+
+	column installments
+		dataType: int64
+		lineageTag: 655f0350-11e5-5f3a-a31a-17ac908c51d2
+		summarizeBy: sum
+		sourceColumn: installments
+
+	column delivery_days
+		dataType: int64
+		lineageTag: dc84720b-ccec-5133-ad4b-9e36b8cd605e
+		summarizeBy: sum
+		sourceColumn: delivery_days
+
+	column promised_days
+		dataType: int64
+		lineageTag: 7c1dce7d-5921-5850-ae1a-948744ba6a9f
+		summarizeBy: sum
+		sourceColumn: promised_days
+
+	column days_vs_estimate
+		dataType: int64
+		lineageTag: 5950bec7-d20e-5b17-ab2b-80d42649c864
+		summarizeBy: sum
+		sourceColumn: days_vs_estimate
+
+	column is_late
+		dataType: boolean
+		lineageTag: 2f3c423c-253b-56e4-9741-0ca1c295e53e
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column review_score
+		dataType: int64
+		lineageTag: 33421a40-6f9c-5290-b7b2-ef84d83a2d7e
+		summarizeBy: sum
+		sourceColumn: review_score
+
+	column review_has_comment
+		dataType: boolean
+		lineageTag: 7e63524d-ebe7-5bf3-9ab6-788ddf6694fb
+		summarizeBy: none
+		sourceColumn: review_has_comment
+
+	partition fct_orders = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_orders.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"order_id", type text}, {"date_key", Int64.Type}, {"customer_key", type text}, {"customer_state", type text}, {"order_status", type text}, {"is_valid_order", type logical}, {"is_delivered", type logical}, {"is_first_order", type logical}, {"items", Int64.Type}, {"sellers", Int64.Type}, {"item_value", type number}, {"freight_value", type number}, {"order_value", type number}, {"payment_value", type number}, {"main_payment_type", type text}, {"installments", Int64.Type}, {"delivery_days", Int64.Type}, {"promised_days", Int64.Type}, {"days_vs_estimate", Int64.Type}, {"is_late", type logical}, {"review_score", Int64.Type}, {"review_has_comment", type logical}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

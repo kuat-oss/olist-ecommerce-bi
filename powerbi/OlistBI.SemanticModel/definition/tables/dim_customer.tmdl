@@ -1,0 +1,81 @@
+table dim_customer
+	lineageTag: 078d3105-8ab9-5fe6-b4b3-5c1653f159d8
+
+	measure Customers = CALCULATE ( COUNTROWS ( dim_customer ), dim_customer[orders] > 0 )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 4e29265a-b342-59d4-abe4-3fc21f0df49f
+
+	column customer_key
+		dataType: string
+		lineageTag: 1b1ea074-3cbf-52f2-80f5-63004cff303a
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column state_code
+		dataType: string
+		lineageTag: d767bb5c-ac31-50e1-a0bb-48e0d1c0fa6c
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column state_name
+		dataType: string
+		lineageTag: 959b81be-0851-5a62-a65c-61841c84e701
+		summarizeBy: none
+		sourceColumn: state_name
+
+	column region
+		dataType: string
+		lineageTag: 07c1b4e6-fee2-55bf-a208-8596d3557363
+		summarizeBy: none
+		sourceColumn: region
+
+	column first_order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 53b37c3c-5b3e-5d50-9018-3710b9645bfb
+		summarizeBy: none
+		sourceColumn: first_order_date
+
+	column cohort_month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 462929e6-4acf-5cc4-aabf-e61cedb2b5e5
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+	column last_order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: ba95d651-e1ef-5441-829c-501800f9f7e5
+		summarizeBy: none
+		sourceColumn: last_order_date
+
+	column orders
+		dataType: int64
+		lineageTag: 3aeaecb7-d056-5951-9d27-4847f58b000e
+		summarizeBy: sum
+		sourceColumn: orders
+
+	column lifetime_item_value
+		dataType: double
+		lineageTag: 55ad1571-002d-5c5d-afea-31691983ebe2
+		summarizeBy: sum
+		sourceColumn: lifetime_item_value
+
+	column customer_type
+		dataType: string
+		lineageTag: 7a48ef12-3404-5702-99ad-0ea33480e50d
+		summarizeBy: none
+		sourceColumn: customer_type
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_customer.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"customer_key", type text}, {"state_code", type text}, {"state_name", type text}, {"region", type text}, {"first_order_date", type date}, {"cohort_month", type date}, {"last_order_date", type date}, {"orders", Int64.Type}, {"lifetime_item_value", type number}, {"customer_type", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

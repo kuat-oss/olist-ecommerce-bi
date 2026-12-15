@@ -1,0 +1,43 @@
+table dim_seller
+	lineageTag: a289b917-90d8-5305-a352-b6ab8c883c76
+
+	column seller_key
+		dataType: string
+		lineageTag: b801a143-a1ca-5db2-a2e9-4323f8dce811
+		summarizeBy: none
+		sourceColumn: seller_key
+
+	column state_code
+		dataType: string
+		lineageTag: 76b6ac9d-8be7-5fc9-9ecc-698de32c4c95
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column state_name
+		dataType: string
+		lineageTag: ca121ae5-8604-5b28-85af-d427b2a50306
+		summarizeBy: none
+		sourceColumn: state_name
+
+	column region
+		dataType: string
+		lineageTag: 1f64fe77-5d73-5091-8439-dc3d413739af
+		summarizeBy: none
+		sourceColumn: region
+
+	column city
+		dataType: string
+		lineageTag: c14f9c33-eb32-5813-8d0c-6dd74e28d89f
+		summarizeBy: none
+		sourceColumn: city
+
+	partition dim_seller = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_seller.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"seller_key", type text}, {"state_code", type text}, {"state_name", type text}, {"region", type text}, {"city", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

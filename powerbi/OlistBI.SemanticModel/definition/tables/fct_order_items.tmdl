@@ -1,0 +1,125 @@
+table fct_order_items
+	lineageTag: bc875729-1afa-5a46-8c4d-5034087aadf0
+
+	measure 'Item GMV' = CALCULATE ( SUM ( fct_order_items[price] ), fct_order_items[is_valid_order] = TRUE () )
+		formatString: #,0
+		displayFolder: Item level
+		lineageTag: 50b6dfae-12ab-5c38-b620-5564748b7b3b
+
+	measure 'Items Sold' = CALCULATE ( COUNTROWS ( fct_order_items ), fct_order_items[is_valid_order] = TRUE () )
+		formatString: #,0
+		displayFolder: Item level
+		lineageTag: e5c8ecb5-3cce-5dcd-a45f-3a3f607618dc
+
+	measure 'Item Late %' = DIVIDE ( CALCULATE ( COUNTROWS ( fct_order_items ), fct_order_items[is_late] = TRUE (), fct_order_items[is_delivered] = TRUE () ), CALCULATE ( COUNTROWS ( fct_order_items ), fct_order_items[is_delivered] = TRUE () ) )
+		formatString: 0.0%
+		displayFolder: Item level
+		lineageTag: d85cce13-8ef4-580e-a64f-d4c05fe7e315
+
+	measure 'Item Avg Review' = AVERAGE ( fct_order_items[review_score] )
+		formatString: 0.00
+		displayFolder: Item level
+		lineageTag: a1ab95c7-bdce-504a-b6a8-400256d9f9ee
+
+	measure 'Category GMV Rank' = RANKX ( ALL ( dim_product[category] ), [Item GMV] )
+		formatString: 0
+		displayFolder: Item level
+		lineageTag: 86c95e33-74db-5c26-9b21-9407a8a9beac
+
+	measure 'Category GMV Share' = DIVIDE ( [Item GMV], CALCULATE ( [Item GMV], ALL ( dim_product[category] ) ) )
+		formatString: 0.0%
+		displayFolder: Item level
+		lineageTag: 8acd8ab4-4265-5535-ac45-a1a0a32a8b84
+
+	measure 'Active Sellers' = CALCULATE ( DISTINCTCOUNT ( fct_order_items[seller_key] ), fct_order_items[is_valid_order] = TRUE () )
+		formatString: #,0
+		displayFolder: Item level
+		lineageTag: 873262eb-77f1-58de-a4a4-e928c9310fad
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 95676444-de42-5279-ad1c-4d789054488f
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_item_id
+		dataType: int64
+		lineageTag: b8cbf226-fed8-5f09-ac50-443982fc3b8a
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: f95d8431-1093-5edb-9699-d7cce7586bf5
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: d214c7f2-b19c-53d6-b755-c82c7f722c92
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column product_key
+		dataType: string
+		isHidden
+		lineageTag: 4f858700-a54d-59b8-ae41-300cd5316047
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column seller_key
+		dataType: string
+		isHidden
+		lineageTag: 385e75f1-90f2-5d59-bdb9-bad94dfdf999
+		summarizeBy: none
+		sourceColumn: seller_key
+
+	column price
+		dataType: double
+		lineageTag: 5836aeba-f813-5e5e-9e96-1eff7ae9805d
+		summarizeBy: sum
+		sourceColumn: price
+
+	column freight_value
+		dataType: double
+		lineageTag: 95e40e16-56c8-5f71-a488-6f2c9ceda593
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+	column is_valid_order
+		dataType: boolean
+		lineageTag: f016d597-a690-55ea-b884-452b7cb37061
+		summarizeBy: none
+		sourceColumn: is_valid_order
+
+	column is_delivered
+		dataType: boolean
+		lineageTag: 8e4d8437-ef2e-5f7b-86e8-78b11233140f
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+	column is_late
+		dataType: boolean
+		lineageTag: 17cc49ca-c307-5766-827f-169d4b7ba7b0
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column review_score
+		dataType: int64
+		lineageTag: fc761395-8251-5409-9bd7-51c954224fdb
+		summarizeBy: sum
+		sourceColumn: review_score
+
+	partition fct_order_items = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fct_order_items.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"order_id", type text}, {"order_item_id", Int64.Type}, {"date_key", Int64.Type}, {"customer_key", type text}, {"product_key", type text}, {"seller_key", type text}, {"price", type number}, {"freight_value", type number}, {"is_valid_order", type logical}, {"is_delivered", type logical}, {"is_late", type logical}, {"review_score", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

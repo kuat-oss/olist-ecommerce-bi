@@ -1,0 +1,55 @@
+table dim_product
+	lineageTag: a64bc37c-5fd2-5ed6-9f2a-4e61d7fe3206
+
+	column product_key
+		dataType: string
+		lineageTag: a61cbe07-3486-57ac-a3f5-f3e748e35e6b
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column category
+		dataType: string
+		lineageTag: bac9be96-8790-5532-9894-b41d54bd06fc
+		summarizeBy: none
+		sourceColumn: category
+
+	column is_category_missing
+		dataType: boolean
+		lineageTag: 3ef41bc5-2d9a-5757-92b2-0621e2afdd80
+		summarizeBy: none
+		sourceColumn: is_category_missing
+
+	column photos_qty
+		dataType: int64
+		lineageTag: 428d8063-39c9-5346-8e82-17c88db72b58
+		summarizeBy: sum
+		sourceColumn: photos_qty
+
+	column weight_g
+		dataType: int64
+		lineageTag: 00702b6a-6dbb-54ba-a8ef-b7dbe9b72105
+		summarizeBy: sum
+		sourceColumn: weight_g
+
+	column volume_cm3
+		dataType: int64
+		lineageTag: 43275060-72b9-5615-a044-e6ac4d233e1c
+		summarizeBy: sum
+		sourceColumn: volume_cm3
+
+	column weight_band
+		dataType: string
+		lineageTag: 45b90364-74ed-5ad9-a158-85d42bc24137
+		summarizeBy: none
+		sourceColumn: weight_band
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_product.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"product_key", type text}, {"category", type text}, {"is_category_missing", type logical}, {"photos_qty", Int64.Type}, {"weight_g", Int64.Type}, {"volume_cm3", Int64.Type}, {"weight_band", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
