@@ -26,4 +26,4 @@ jobs:
         run: make exports
 
       - name: Check committed exports are up to date
-        run: git diff --exit-code --stat -- dashboard/data.js
+        run: git diff --exit-code --stat -- dashboard/data.js powerbi/OlistBI.SemanticModel powerbi/OlistBI.Report
