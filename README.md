@@ -4,7 +4,7 @@
 
 **Live dashboard: [kuat-oss.github.io/olist-ecommerce-bi](https://kuat-oss.github.io/olist-ecommerce-bi/)**
 
-A BI project on real marketplace data: about 100,000 orders from Olist, a Brazilian e-commerce marketplace that released anonymized order data from 2016-2018. I built a star schema in dbt, defined the KPIs once, and used them in a web dashboard and a Power BI report.
+A BI project on real marketplace data: about 100,000 orders from Olist, a Brazilian e-commerce marketplace that released anonymized order data from 2016-2018. I built a star schema in dbt, defined the KPIs once, and used them in a web dashboard and a Power BI model (star schema export plus DAX measures).
 
 The question I tried to answer is the one an operations or marketplace manager would ask: **what is hurting customer satisfaction, and what should we fix first?**
 
@@ -42,7 +42,7 @@ The web dashboard has four pages: overview, delivery & reviews, sellers and cust
 |---|---|
 | ![delivery](docs/dashboard_delivery.png) | ![sellers](docs/dashboard_sellers.png) |
 
-There is also a Power BI version of the report (see [powerbi/](powerbi/)), built on the same star schema and with the same measures.
+The [powerbi/](powerbi/) folder has the same star schema as Parquet files, all KPIs as DAX measures (including MoM, YoY and YTD time intelligence), a report theme and a check table with the numbers every measure should return.
 
 ## Data model
 
